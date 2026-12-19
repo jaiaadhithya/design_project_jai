@@ -8,7 +8,7 @@ Aim ~12-15 minutes. Prefer "RTL regression" / "ZedBoard sweep" wording. Do not s
 Good morning / afternoon. I am Jai Aadhithya Ramesh. This design project is an integrated edge neural accelerator with weight-driven live reconfiguration and verified neuron recruitment and recovery, implemented and studied on the ZedBoard. Supervisor: Dr Nilesh Goel.
 
 ### Slide 2 - Table of contents
-I will frame the patent IDF, name the two inventions, then walk Idea 1, Idea 2 / V6, the ZedBoard reconfigurability study and policy engine, glyphs64 versus MNIST, the ASIC tapeout path on Compcarta, verification graphs, and close.
+I will frame the patent IDF, name the two inventions, then walk Idea 1, Idea 2 / V6, the ZedBoard reconfigurability study and policy engine, glyphs64 versus MNIST, the ASIC tapeout path on Compcarta, verification graphs, and close. Point to the QR: github.com/jaiaadhithya/design_project_jai has the RTL, study results, graphs, and references.
 
 ### Slide 3 - Opening question
 Can a neural chip redesign itself after deployment, and undo a bad structural trial safely? That is the question both inventions answer.
