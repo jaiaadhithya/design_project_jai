@@ -1,0 +1,61 @@
+Policy engine
+
+The policy engine sits next to the neural network core. The same input goes to both. It is not in the weight path, and it does not have to read the weights. While the core is running, the engine changes the topology.
+
+The core is any artificial neural network. Feedforward, convolutional, recurrent, or spiking are all the same from the engine's side. The engine does not depend on the neuron model. It only turns layers, neurons, and connections on or off. A spiking core is one case, not the limit.
+
+It is not built for one router. The engine only issues simple steps: add a hidden layer, add one neuron in a named layer, or turn one connection on. A mesh, a crossbar, a network on chip, or a tree takes that step and sets its own enables. If the router changes, the stored rules do not. If the network type changes, the stored rules do not either.
+
+The rules come from a study done first. Take any n by n grid. Build many grids out of it by moving each cell across its value range, and by permuting and rearranging the values, so the set covers grids that look different from each other. The families are a strong region on a flat field, a rearrangement of that field, a graded ramp, a shuffle, and a sparse field. Some will be shuffled. Some will be strong in one region and flat in another.
+
+For every one of those grids, try the topologies on the kind of network the core will run. Start with one hidden layer and put 1 neuron in it, then 2, then 3, and so on up to n. Then do two hidden layers, and sweep the neuron count in each layer the same way. Then three, and onward. That is the product of those choices. Score each topology on fresh draws of the task that grid's family poses. A single frozen grid can be memorized by every topology, so the score is taken on new draws of the same task. Ties go to fewer neurons, then less depth. Write down which topology did best. The same sweep is done whether the units are ordinary neurons or spiking neurons.
+
+Grids that want the same end shape are put in one group. If a group is best with a certain depth and width, that shape is the end state for the group. The rule stored for the group is the list of small steps that starts from no connections and lands on that shape. The next best shape is stored under it, and so on. A decision tree stores which group an input belongs to. A branch tests the input. A leaf names the group.
+
+On the chip the hidden network starts empty. No hidden neuron is on and no hidden connection is on. The engine matches the live input to a group, loads the top rule for that group, and also keeps several architectures it has already tried. It takes one step, the router applies it, the core runs, and a score is read. If the score gets better, the step stays and the engine continues along that rule. If the score does not get better, the step is undone and the engine stays on the same data case. One missed step does not change the case. After three steps in a row that do not improve the score, or when that case's steps are used up, the active hidden network is cleared and the engine follows a different data case. It prefers a case whose best shape differs in depth or in the width of the first layer. The best candidate remains stored. When no data case remains, the engine takes a random legal step inside the built maximum: add a hidden layer, add one neuron in a named layer, or enable one connection. It keeps taking those steps. The first shape is not where it stops.
+
+The chip is built once, big enough for the largest depth, width, and number of connections. A change is a register write inside that size. The next input is run on the new enables. There is no resynthesis and no new bitstream.
+
+Small example. n = 4, and each cell only has a few levels, so the layer and neuron sweep can be finished. One group of grids is best with one hidden layer of three neurons. Another group is best with three hidden layers. A new 4 by 4 input from the first group starts with nothing connected in the hidden part. The engine turns on layer 1 with one neuron, then adds neurons in that layer while the score rises. If a connection does not raise the score, that connection is turned back off and the engine stays on the same case. If the score then stops rising, the engine clears the hidden network and follows the three-layer case. If opening the next layer drops the score, that layer is turned back off. When every stored case has been tried, the engine takes random steps. The router, mesh or crossbar, only receives enable neuron (layer, index) and enable connection (source, destination). The same steps apply if those neurons are ordinary units or spiking units.
+
+
+Claims
+
+1. A neural computing apparatus with a neural core, a routing module, and a policy engine wired in parallel with the core so that both receive the live input. The neural core is an artificial neural network and infers under the active topology, inside a maximum number of hidden layers, neurons, and connections fixed when the chip was built. The routing module enables and disables those layers, neurons, and connections, and can be a mesh, a crossbar, a network on chip, or a tree. The policy engine stores, for each input group, a ranked list of growth rules from the study above. Each rule is an ordered list of steps which starts with no hidden neurons and no hidden connections and ends at a topology that scored well for that group. A step is one of: add a hidden layer, add one neuron in a named layer, or enable one connection. During operation the engine assigns the input to a group, starts from the empty hidden network, and keeps a record of several candidate architectures. It applies the next step of the current data case and keeps that step when a score on the core improves. When the score does not improve, it undoes that step and stays on the same data case. One missed step does not switch rules. After three steps in a row that do not improve the score, or when that case's steps are used up, it clears the active hidden network and follows a different data case, preferring a case whose best shape differs in depth or in first-layer width. The best candidate remains stored. When no data case remains, it takes a random legal step inside the built maximum, and it keeps taking steps. The step is sent without a mesh address, a crossbar coordinate, or a packet route. The routing module turns it into its own enables. The growth rules do not depend on which kind of artificial neural network the core implements.
+
+2. The apparatus of claim 1, where the neural core is any artificial neural network, including a feedforward network, a convolutional network, a recurrent network, or a spiking network, and each topology change is a register write inside the pre-built size, used on the next input, with no resynthesis and no new bitstream.
+
+3. The apparatus of claim 1, where the assignment of an input to a group is stored as a decision tree. A branch tests the input, and a leaf names the group. The latest score is tested after each step. That test decides whether the step stays, is undone, or triggers a large change to another data case or to random steps. The next step is the next unused step of the current data case.
+
+4. The apparatus of claim 1, where the engine keeps N candidate architectures, N greater than one, and retains the one with the best score seen so far. Once further steps stop improving the score, it clears the active hidden network and follows a different data case, or takes random steps when no data case remains. The best candidate stays stored.
+
+5. A method of changing the topology of a neural core while it is running. The core is an artificial neural network, wired in parallel with a policy engine and to a routing module. Receive an n by n input at the core and at the engine. Assign the input to a group. Clear the hidden network so no hidden neuron and no hidden connection is enabled. Apply one stored step at a time through the routing module. Measure a score. Keep the step if the score improves. If it does not, reverse that step and continue with the next step of the same data case. After three steps that do not improve the score, or when that case's steps are used up, clear the active hidden network and continue with a different data case. When no data case remains, take a random legal step. Keep the best candidate seen so far. The same rules are used whether the routing module is a mesh, a crossbar, a network on chip, or a tree, and whether the core is a feedforward, convolutional, recurrent, or spiking network.
+
+6. A method of filling the policy memory used in claim 1. Build distinct n by n inputs by ranging each cell across its value range and by permuting and rearranging those grids. The grids are built as families: a strong region on a flat field, a rearrangement of that field, a graded ramp, a shuffle, and a sparse field. Score topologies of the artificial neural network that will run on the core, varying the number of hidden layers and the number of neurons in each layer from 1 to n, covering one hidden layer and several hidden layers, including the combinations of those widths. Score each grid on fresh draws of the task its family poses. Ties go to fewer neurons, then less depth. Record the best topology for each input. Group inputs that share that best shape. For each group, store the ordered steps from an empty hidden network to that shape, and the ordered steps to the next best shape, for use while the core is running.
+
+
+Literature
+
+Related work that is already out, mostly on ordinary neural networks. None of these is the engine above: a study over n by n grids, an exhaustive pass over depth and width, growth from zero connections by single steps, a fallback to a different data case when the score stops rising, a random phase after those cases are used, and a live engine that can drive any router for any artificial neural network. A few of the later papers run the same kind of search on spiking networks only.
+
+NEAT (Stanley and Miikkulainen, 2002) evolves networks in software and adds neurons and connections starting from a small network: https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf
+
+Zoph and Le train a controller that proposes a whole architecture offline: https://arxiv.org/abs/1611.01578
+
+ENAS is the same idea with shared weights, still a host-side search: https://arxiv.org/abs/1802.03268
+
+MetaD2A (Lee, Hyung, and Hwang) learns a map from a dataset to an architecture and picks among generated candidates with a predictor: https://arxiv.org/abs/2107.00860
+
+G-EvoNAS grows a network in stages during an offline evolutionary search on a supernet: https://arxiv.org/abs/2403.02667
+
+Once-for-All trains one large network and extracts smaller subnetworks from it: https://arxiv.org/abs/1908.09791
+
+US 2022/0147680 A1 uses a policy to pick a coarse architecture choice and a differentiable search for the fine choice, as an offline hardware and network co-design: https://patents.google.com/patent/US20220147680A1/en
+
+The same offline search has also been done for spiking networks. Kim, Li, and Park search spiking cell topologies, including backward connections, from spike activation patterns: https://arxiv.org/abs/2201.10355
+
+ANCoEF uses a reinforcement learning policy to search a spiking network together with hardware actions such as mapping and routing, inside a simulator: https://arxiv.org/abs/2411.06059
+
+A survey of that spiking line of work: https://arxiv.org/abs/2510.14235
+
+A GPU framework adds and removes synapses during training of a spiking network in software: https://arxiv.org/abs/2510.19764
