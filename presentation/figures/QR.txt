@@ -1,3 +1,0 @@
-# QR
-
-Scan qr_repo.png -> https://github.com/jaiaadhithya/design_project_jai
